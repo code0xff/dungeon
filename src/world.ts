@@ -39,6 +39,7 @@ import { lockHintEl } from './ui';
 import { setWeapon } from './weapons';
 import { clearWards } from './ward';
 import { clearBlood } from './blood';
+import { PURSUIT_PROBE_STEP } from './config';
 
 /**
  * Whether a circle of radius r overlaps a wall cell. Only the surrounding 3x3 is checked.
@@ -56,6 +57,16 @@ export function collides(wx: number, wz: number, r = PLAYER_R): boolean {
     }
   }
   return false;
+}
+
+/** Check the creature's wall clearance along a short pursuit shortcut. */
+export function canPursueDirectly(x: number, z: number, tx: number, tz: number, radius: number): boolean {
+  const dx = tx - x, dz = tz - z;
+  const steps = Math.ceil(Math.hypot(dx, dz) / PURSUIT_PROBE_STEP);
+  for (let i = 1; i <= steps; i++) {
+    if (collides(x + dx * i / steps, z + dz * i / steps, radius)) return false;
+  }
+  return true;
 }
 
 /** Random number in [min, max]. */

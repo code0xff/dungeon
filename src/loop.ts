@@ -48,7 +48,7 @@ import { sealedLine, updateLevers } from './levers';
 import { updatePages } from './journal';
 import { updatePlague } from './plague';
 import { updateFx } from './fx';
-import { collides } from './world';
+import { canPursueDirectly, collides } from './world';
 import type {
   ClipName, CreatureRig, Monster, MonsterPlayback } from './types';
 import {
@@ -548,15 +548,19 @@ function updateMonsters(dt: number, now: number): number {
       // flinching it stops closing — but only closing: the attack check below
       // is untouched, so a creature already in reach still swings.
       if (!attacking && m.flinchT <= 0) {
-        // Close in, walk straight at the player; further out, follow the first BFS step.
+        const gx = Math.round(m.mesh.position.x / CELL), gz = Math.round(m.mesh.position.z / CELL);
+        // A nearby target can still be around a bend. Following the shortcut
+        // blindly pins wide creatures against the inside corner indefinitely.
         let tx: number, tz: number;
-        if (dist < CELL * 1.4) {
+        if ((gx === pgx && gz === pgz) || (dist < CELL * 1.4
+          && canPursueDirectly(m.mesh.position.x, m.mesh.position.z, tgt.x, tgt.z, t.clearance))) {
           tx = tgt.x;
           tz = tgt.z;
+          m.step = null;
         } else {
           m.repath -= dt;
           if (m.repath <= 0 || !m.step) {
-            m.step = findPath(state.maze, Math.round(m.mesh.position.x / CELL), Math.round(m.mesh.position.z / CELL), pgx, pgz);
+            m.step = findPath(state.maze, gx, gz, pgx, pgz);
             m.repath = 0.4;
           }
           if (m.step) {

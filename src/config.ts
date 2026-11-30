@@ -388,6 +388,8 @@ export const ROOM_COUNT = 11;
 export const CELL = 4;
 export const WALL_H = 3.4;
 export const PLAYER_R = 0.45;
+/** Probe near-target pursuit at quarter-metre intervals to catch wall corners before committing to a shortcut. */
+export const PURSUIT_PROBE_STEP = 0.25;
 export const SPEED = 5.2;
 // ---- Dodge ----
 /**
